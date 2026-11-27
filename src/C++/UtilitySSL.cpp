@@ -375,14 +375,8 @@ void ssl_socket_close(socket_handle socket, SSL *ssl) {
     return;
   }
 
-  int i;
-  int rc = 0;
-
-  for (i = 0; i < 4; i++) {
-    if ((rc = SSL_shutdown(ssl)) == 1) {
-      break;
-    }
-  }
+  // Send close_notify only: on a blocking socket, waiting for the peer's reply hangs forever if the peer is silent.
+  SSL_shutdown(ssl);
 
   socket_close(socket);
 }

@@ -336,6 +336,8 @@ void ThreadedSSLSocketInitiator::doConnect(const SessionID &s, const Dictionary 
       return;
     }
     SSL_clear(ssl);
+    // Blocking socket: without this, SSL_read on a TLS 1.3 NewSessionTicket blocks read() and skips the logon timeout.
+    SSL_clear_mode(ssl, SSL_MODE_AUTO_RETRY);
     BIO *sbio = BIO_new_socket(socket, BIO_CLOSE); // unfortunately OpenSSL uses int for socket handles
     SSL_set_bio(ssl, sbio, sbio);
 

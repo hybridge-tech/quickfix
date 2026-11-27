@@ -356,6 +356,8 @@ THREAD_PROC ThreadedSSLSocketAcceptor::socketAcceptorThread(void *p) {
     ThreadedSSLSocketConnection *pConnection
         = new ThreadedSSLSocketConnection(socket, ssl, sessions, pAcceptor->getLog());
     SSL_clear(ssl);
+    // Blocking socket: without this, SSL_read on a non-application record blocks read() and skips session timeouts.
+    SSL_clear_mode(ssl, SSL_MODE_AUTO_RETRY);
     BIO *sBio = BIO_new_socket(socket, BIO_CLOSE); // unfortunately OpenSSL uses int as socket handle
     SSL_set_bio(ssl, sBio, sBio);
     // TODO - check this
